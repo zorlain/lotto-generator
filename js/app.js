@@ -949,7 +949,12 @@ function renderTrustLine(stats) {
 function renderFreqChart(stats) {
   const container = document.getElementById("freq-chart");
   container.innerHTML = "";
-  const max = Math.max(...stats.freq.slice(1));
+  const values = stats.freq.slice(1);
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  // 번호별 횟수가 서로 비슷해서(예: 130~190회) 0부터 그리면 막대가 다 비슷한 높이로 보인다.
+  // 가장 적은 값보다 조금 아래를 바닥으로 삼아 차이가 눈에 띄게 그린다.
+  const base = Math.max(0, min - (max - min) * 0.5);
   const hotSet = new Set(stats.hotNumbers.map((x) => x.n));
   const coldSet = new Set(stats.coldNumbers.map((x) => x.n));
 
@@ -961,8 +966,8 @@ function renderFreqChart(stats) {
     bar.className = `freq-bar ${ballColor(n)}`;
     if (hotSet.has(n)) bar.classList.add("freq-hot");
     if (coldSet.has(n)) bar.classList.add("freq-cold");
-    const pct = (stats.freq[n] / max) * 100;
-    bar.style.height = `${Math.max(pct, 3)}%`;
+    const pct = max > base ? ((stats.freq[n] - base) / (max - base)) * 100 : 100;
+    bar.style.height = `${Math.max(pct, 4)}%`;
     bar.title = `${n}번: ${stats.freq[n]}회 출현`;
 
     const countLabel = document.createElement("div");
